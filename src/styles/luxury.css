@@ -39,3 +39,4 @@
 /* legibility: deep gold for gilded type, an ivory glow behind the hero copy, readable eyebrow */
 .lux .eyebrow { color: #6b4710; font-weight: 500; }
 .lux-hero__copy::before { content: ''; position: absolute; inset: -8% -16% -8% -12%; z-index: -1; background: radial-gradient(closest-side, rgb(251 247 240 / 0.8) 55%, rgb(251 247 240 / 0)); pointer-events: none; }
+@media (max-width: 767px) { html.gl .lux-hero { padding-top: calc(var(--header-h) + 60svh); } }

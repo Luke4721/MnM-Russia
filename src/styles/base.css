@@ -4,7 +4,7 @@
   --accent: #a8470f; --accent-soft: #f4e4d0; --leaf: #4a7c3a; --vermilion: #b23a1e; --turmeric: #c58a12;
   --action: var(--accent); --gold: var(--accent); --gulal: var(--accent);
   --f-display: var(--font-display), Georgia, serif; --f-body: var(--font-text), system-ui, sans-serif; --f-deva: var(--font-deva), serif;
-  --t-mega: clamp(2.7rem, 1rem + 5.6vw, 7rem); --t-xl: clamp(2rem, 1.1rem + 3vw, 4.1rem); --t-l: clamp(1.55rem, 1.15rem + 1.6vw, 2.5rem);
+  --t-mega: clamp(2.8rem, 1rem + 6vw, 7.4rem); --t-xl: clamp(2.1rem, 1.1rem + 3.2vw, 4.3rem); --t-l: clamp(1.55rem, 1.15rem + 1.6vw, 2.5rem);
   --t-m: clamp(1.15rem, 1rem + 0.55vw, 1.45rem); --t-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem); --t-s: 0.875rem; --t-xs: 0.78rem;
   --gutter: clamp(1.1rem, 0.5rem + 2.4vw, 3.2rem); --col-gap: clamp(1rem, 0.6rem + 1.6vw, 2.4rem); --header-h: 4.25rem; --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
