@@ -3,7 +3,7 @@ import type { Collection } from './types';
 export const site = {
   name: 'MnM Travels',
   brand: 'Monks & Monkeys',
-  url: 'https://mnm-travel-russian.vercel.app',
+  url: 'https://ru.mnmtravels.com',
   since: 2008,
   office: '163 LGF, Ashram, New Delhi 110014, India',
   phone: '+91 11 4109 4061',
