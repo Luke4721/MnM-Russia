@@ -34,6 +34,7 @@ const flags = `document.documentElement.classList.add('js');try{if(!matchMedia('
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'TravelAgency',
+  '@id': site.url + '/#organization',
   name: site.name,
   alternateName: site.brand,
   url: site.url,
@@ -43,7 +44,13 @@ const jsonLd = {
   address: { '@type': 'PostalAddress', streetAddress: '163 LGF, Ashram', addressLocality: 'New Delhi', postalCode: '110014', addressCountry: 'IN' },
   areaServed: 'RU',
   knowsLanguage: ['ru', 'en'],
+  logo: site.url + '/icon.png',
+  image: site.url + '/og.png',
+  description: site.description,
+  parentOrganization: { '@type': 'Organization', name: 'Monks & Monkeys Travels Pvt. Ltd.', url: 'https://www.mnmtravels.com/' },
+  sameAs: ['https://www.mnmtravels.com/', 'https://www.instagram.com/monks_n_monkeys.travels', 'https://www.facebook.com/monksandmonkeys.travels', 'https://youtube.com/@monks_n_monkeys.travels', 'https://thetripindia.com/b/monks-and-monkeys-travels-p-ltd'],
 };
+const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': site.url + '/#website', url: site.url, name: site.name, inLanguage: 'ru', publisher: { '@id': site.url + '/#organization' } };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   preload(`/p/${heroImgs[0].id}.jpg`, { as: 'image', fetchPriority: 'high', crossOrigin: 'anonymous' });
@@ -59,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, siteLd]).replace(/</g, '\\u003c') }} />
         <RevealInit />
         <Motion />
         <Doors />

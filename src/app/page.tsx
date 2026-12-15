@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Bloom } from '@/components/Bloom';
@@ -8,6 +9,9 @@ import { Ticket } from '@/components/Ticket';
 import { articles } from '@/lib/blog';
 import { catByCodes, catalog, collectionStats, heroImgs } from '@/lib/data';
 import { COLLECTIONS, COLLECTION_ORDER, MONTHS, fmtPrice, imgSrc, site } from '@/lib/site';
+
+// Each language home page names the other as its alternate, as hreflang requires. The English main site lists this page back.
+export const metadata: Metadata = { alternates: { canonical: './', languages: { ru: site.url + '/', en: 'https://www.mnmtravels.com/', 'x-default': 'https://www.mnmtravels.com/' } } };
 
 const STEPS = [
   ['Заявка', 'Напишите, когда можете поехать и что хотите увидеть. Пришлём программу, отели и цену на ваши даты.', 'Request', 'Tell us when you can travel and what you want to see. We send a programme, hotels and a price for your dates.'],

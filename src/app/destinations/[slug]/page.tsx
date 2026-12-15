@@ -17,7 +17,9 @@ export async function generateMetadata({ params }: PageProps<'/destinations/[slu
   const { slug } = await params;
   const p = getPackage(slug);
   if (!p) return {};
-  const desc = (p.intro[0] || `${p.title}: ${dayWord(p.days)}, маршрут ${p.route.slice(0, 5).join(', ')}.`).replace(/\s+/g, ' ');
+  // Starts with this tour's own title and route so descriptions stay unique even when programs share an intro text.
+  const route = p.route.slice(0, 3).join(' → ');
+  const desc = `${p.title}: ${dayWord(p.days)}${route ? `, маршрут ${route}` : ''}. ${p.intro[0] || 'Программа по дням, отели и цена.'}`.replace(/\s+/g, ' ').trim();
   return { title: p.title.length > 58 ? p.title.slice(0, 57) + '…' : p.title, description: desc.length > 158 ? desc.slice(0, 155) + '…' : desc, openGraph: { images: p.cover ? [imgSrc(p.cover.id)] : undefined } };
 }
 
@@ -49,9 +51,11 @@ export default async function Package({ params }: PageProps<'/destinations/[slug
     provider: { '@type': 'TravelAgency', name: site.name, url: site.url },
   };
 
+  const crumbLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Главная', ''], ['Направления', '/destinations'], [p.title, `/destinations/${p.slug}`]].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${site.url}${path}` })) };
+
   return (
     <article className="pkg">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, crumbLd]).replace(/</g, '\\u003c') }} />
       <header className="pkg__head wrap">
         <nav aria-label="Навигация" className="crumbs"><Link className="draw" href="/destinations">Направления</Link> <span aria-hidden="true">/</span> <Link className="draw" href={`/destinations?c=${p.collection}`}>{COLLECTIONS[p.collection].name}</Link></nav>
         <p className="pkg__code">{p.code}</p>
