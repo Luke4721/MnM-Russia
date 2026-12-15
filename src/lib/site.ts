@@ -12,7 +12,7 @@ export const site = {
   mobile2: '+91 80102 54885',
   whatsapp: 'https://wa.me/918800889957',
   telegram: 'https://t.me/+918800889957',
-  email: 'admin@mnmtravels.in',
+  email: 'zapros@mnmtravels.in', // the client's address for enquiries; admin@ is for cooperation
   title: 'MnM Travels: Индия в цвете. Туры для россиян',
   description: 'Авторские туры по Индии от принимающей компании из Дели: 12 маршрутов по месяцам, праздники, классика, люкс-поезда. Русскоговорящие гиды, небольшие группы.',
 };

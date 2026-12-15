@@ -3,6 +3,36 @@ import { site } from '@/lib/site';
 const str = (v: unknown, min: number, max: number) => typeof v === 'string' && v.trim().length >= min && v.trim().length <= max;
 const clean = (v: unknown) => String(v ?? '').split(/\s+/).join(' ').slice(0, 1000); // collapses CR/LF and line separators: no log injection
 
+// shortcut: the counter lives in one server instance and resets on restart. Use a shared store or a Vercel firewall rule if spam gets through.
+const hits = new Map<string, number[]>();
+function tooMany(ip: string) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((t) => now - t < 600_000);
+  if (hits.size > 5000) hits.clear();
+  hits.set(ip, [...recent, now]);
+  return recent.length >= 5;
+}
+
+/** Sends the request by email through Resend. False means it was not delivered. */
+async function deliver(subject: string, text: string) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) { console.error('[zayavka] RESEND_API_KEY is not set, request not emailed'); return false; }
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      // The onboarding@resend.dev sender reaches only the Resend account's own address. Verify a domain and set LEAD_FROM to send elsewhere.
+      body: JSON.stringify({ from: process.env.LEAD_FROM || 'MnM Travels <onboarding@resend.dev>', to: [process.env.LEAD_EMAIL || site.email], subject, text }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.error('[zayavka] Resend refused', res.status, await res.text());
+    return res.ok;
+  } catch (e) {
+    console.error('[zayavka] Resend unreachable', e);
+    return false;
+  }
+}
+
 export async function POST(req: Request) {
   const origin = req.headers.get('origin');
   if (origin && new URL(origin).host !== new URL(site.url).host && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) && !/\.vercel\.app$/.test(new URL(origin).host)) return Response.json({ ok: false }, { status: 403 });
@@ -15,7 +45,12 @@ export async function POST(req: Request) {
   const people = Number(r.people);
   const ok = str(r.name, 1, 80) && str(r.contact, 3, 120) && str(r.tour ?? '', 0, 80) && Number.isInteger(people) && people >= 1 && people <= 50 && (r.message == null || str(r.message, 0, 1000));
   if (!ok) return Response.json({ ok: false }, { status: 422 });
-  // shortcut: requests are only logged, not delivered. Connect email (Resend) or a Telegram bot before launch, and rate-limit by IP then.
-  console.log('[zayavka]', JSON.stringify({ name: clean(r.name), contact: clean(r.contact), tour: clean(r.tour), people, message: clean(r.message) }));
-  return Response.json({ ok: true });
+  if (tooMany(req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown')) return Response.json({ ok: false }, { status: 429 });
+  const lead = { name: clean(r.name), contact: clean(r.contact), tour: clean(r.tour), people, message: clean(r.message) };
+  console.log('[zayavka]', JSON.stringify(lead)); // kept in the server log even if the email fails
+  const sent = await deliver(
+    `Заявка с сайта: ${lead.name}`,
+    `Имя: ${lead.name}\nКонтакт: ${lead.contact}\nТур: ${lead.tour || 'не выбран'}\nЧеловек: ${people}\nЧто важно: ${lead.message || '-'}`,
+  );
+  return Response.json({ ok: sent }, { status: sent ? 200 : 502 });
 }
