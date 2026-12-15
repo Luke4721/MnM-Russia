@@ -49,6 +49,13 @@ export const COLLECTIONS: Record<Collection, { name: string; short: string; blur
 };
 export const COLLECTION_ORDER: Collection[] = ['12x', 'festival', 'group', 'b2c', 'private', 'unique', 'luxury', 'short', 'neighbors'];
 
+/** Page title short enough to stay under ~60 characters once ' | MnM Travels' is appended; cuts at a word boundary. */
+export function shortTitle(t: string, max = 46): string {
+  if (t.length <= max) return t;
+  const i = t[max] === ' ' ? max : t.slice(0, max).lastIndexOf(' ');
+  return t.slice(0, i > 20 ? i : max).replace(/[\s,:;+—-]+$/, '') + '…';
+}
+
 export const fmtNum = (n: number) => n.toLocaleString('ru-RU').replace(/ /g, ' ');
 export const fmtPrice = (cur: 'USD' | 'RUB', v: number) => (cur === 'USD' ? `$${fmtNum(v)}` : `${fmtNum(v)} ₽`);
 export const imgSrc = (id: string) => `/p/${id}.jpg`;

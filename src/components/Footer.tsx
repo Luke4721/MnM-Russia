@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { T } from './Lang';
+import { AUDIENCES } from '@/lib/audiences';
 import { COLLECTIONS, COLLECTION_ORDER, NAV, site } from '@/lib/site';
+
+const AUD_EN: Record<string, string> = { par: 'For couples', 'medovyy-mesyac': 'Honeymoon', odinokikh: 'Solo travel', semey: 'With family' };
 
 export function Footer() {
   return (
@@ -19,6 +22,7 @@ export function Footer() {
           <h2 className="footer__label"><T ru="Туры" en="Tours" /></h2>
           <ul className="footer__list">
             {COLLECTION_ORDER.slice(0, 7).map((c) => <li key={c}><Link className="draw" href={c === 'luxury' ? '/luxury' : `/destinations?c=${c}`}>{COLLECTIONS[c].name}</Link></li>)}
+            {AUDIENCES.map((a) => <li key={a.slug}><Link className="draw" href={`/dlya/${a.slug}`}><T ru={a.label} en={AUD_EN[a.slug]} /></Link></li>)}
           </ul>
         </div>
         <div>

@@ -5,7 +5,7 @@ import { Bloom } from '@/components/Bloom';
 import { Ticket } from '@/components/Ticket';
 import { articles, getArticle } from '@/lib/blog';
 import { catalog } from '@/lib/data';
-import { imgSrc, site } from '@/lib/site';
+import { imgSrc, shortTitle, site } from '@/lib/site';
 
 export function generateStaticParams() { return articles().map((a) => ({ slug: a.slug })); }
 
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
   const { slug } = await params;
   const a = getArticle(slug);
   if (!a) return {};
-  return { title: a.title.length > 58 ? a.title.slice(0, 57) + '…' : a.title, description: a.lede, openGraph: { images: [imgSrc(a.cover)] } };
+  return { title: shortTitle(a.title), description: a.lede, openGraph: { images: [imgSrc(a.cover)] } };
 }
 
 export default async function Article({ params }: PageProps<'/blog/[slug]'>) {

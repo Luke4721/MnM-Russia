@@ -8,8 +8,12 @@ import { RequestForm } from '@/components/RequestForm';
 import { RouteMap } from '@/components/RouteMap';
 import { Ticket } from '@/components/Ticket';
 import { allPackages, catalog, getPackage, related } from '@/lib/data';
-import { COLLECTIONS, MONTHS, dayWord, devnum, fmtPrice, imgSrc, nightWord, ruDate, site } from '@/lib/site';
+import { COLLECTIONS, MONTHS, shortTitle, dayWord, devnum, fmtPrice, imgSrc, nightWord, ruDate, site } from '@/lib/site';
 import type { Pkg } from '@/lib/types';
+
+// Shortening must never make two tour titles identical; colliding ones keep their full title.
+const shortCounts = new Map<string, number>();
+for (const q of allPackages) shortCounts.set(shortTitle(q.title), (shortCounts.get(shortTitle(q.title)) || 0) + 1);
 
 export function generateStaticParams() { return allPackages.map((p) => ({ slug: p.slug })); }
 
@@ -20,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<'/destinations/[slu
   // Starts with this tour's own title and route so descriptions stay unique even when programs share an intro text.
   const route = p.route.slice(0, 3).join(' → ');
   const desc = `${p.title}: ${dayWord(p.days)}${route ? `, маршрут ${route}` : ''}. ${p.intro[0] || 'Программа по дням, отели и цена.'}`.replace(/\s+/g, ' ').trim();
-  return { title: p.title.length > 58 ? p.title.slice(0, 57) + '…' : p.title, description: desc.length > 158 ? desc.slice(0, 155) + '…' : desc, openGraph: { images: p.cover ? [imgSrc(p.cover.id)] : undefined } };
+  return { title: (shortCounts.get(shortTitle(p.title)) || 0) > 1 ? p.title : shortTitle(p.title), description: desc.length > 158 ? desc.slice(0, 155) + '…' : desc, openGraph: { images: p.cover ? [imgSrc(p.cover.id)] : undefined } };
 }
 
 function when(p: Pkg): string {
