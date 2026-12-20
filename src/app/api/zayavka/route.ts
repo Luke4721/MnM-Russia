@@ -1,4 +1,5 @@
 import { site } from '@/lib/site';
+import { put } from '@/lib/store';
 
 const str = (v: unknown, min: number, max: number) => typeof v === 'string' && v.trim().length >= min && v.trim().length <= max;
 const clean = (v: unknown) => String(v ?? '').split(/\s+/).join(' ').slice(0, 1000); // collapses CR/LF and line separators: no log injection
@@ -48,6 +49,10 @@ export async function POST(req: Request) {
   if (tooMany(req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown')) return Response.json({ ok: false }, { status: 429 });
   const lead = { name: clean(r.name), contact: clean(r.contact), tour: clean(r.tour), people, message: clean(r.message) };
   console.log('[zayavka]', JSON.stringify(lead)); // kept in the server log even if the email fails
+  // Kept for the admin inbox. A storage problem must not stop the email.
+  const at = new Date().toISOString();
+  await put(`database/enquiries/${at.replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify({ at, ...lead }))
+    .catch((e) => console.error('[zayavka] not saved', e));
   const sent = await deliver(
     `Заявка с сайта: ${lead.name}`,
     `Имя: ${lead.name}\nКонтакт: ${lead.contact}\nТур: ${lead.tour || 'не выбран'}\nЧеловек: ${people}\nЧто важно: ${lead.message || '-'}`,

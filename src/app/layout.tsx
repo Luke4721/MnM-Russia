@@ -48,7 +48,7 @@ const jsonLd = {
   image: site.url + '/og.png',
   description: site.description,
   parentOrganization: { '@type': 'Organization', name: 'Monks & Monkeys Travels Pvt. Ltd.', url: 'https://www.mnmtravels.com/' },
-  sameAs: ['https://www.mnmtravels.com/', 'https://www.instagram.com/monks_n_monkeys.travels', 'https://www.facebook.com/monksandmonkeys.travels', 'https://youtube.com/@monks_n_monkeys.travels', 'https://thetripindia.com/b/monks-and-monkeys-travels-p-ltd'],
+  sameAs: ['https://www.mnmtravels.com/', site.instagram, site.facebook, site.youtube, 'https://thetripindia.com/b/monks-and-monkeys-travels-p-ltd'],
 };
 const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': site.url + '/#website', url: site.url, name: site.name, inLanguage: 'ru', publisher: { '@id': site.url + '/#organization' } };
 

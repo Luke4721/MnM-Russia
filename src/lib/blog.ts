@@ -2,7 +2,7 @@
 // the 12X and festival programs). Server-only: some articles are generated from the package data.
 import { allPackages, byCode } from './data';
 import { MONTHS, fmtPrice, ruDate } from './site';
-import type { Pkg } from './types';
+import type { Img, Pkg } from './types';
 
 export type Block =
   | { t: 'h2'; text: string }
@@ -11,9 +11,11 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'note'; text: string }
   | { t: 'tours'; items: Pkg[] };
+export type SavedArticle = { slug: string; title: string; lede: string; tag: string; updated: string; cover: Img | null; body: string };
 export type Article = { slug: string; title: string; lede: string; updated: string; read: number; cover: string; tag: string; blocks: Block[] };
 
 import covers from '@/data/blog-covers.json';
+import saved from '@/data/articles.json';
 const base = { visa: 'a39aa2b973', memo: 'a84f4d50b9', manners: '2a27636eab', terms: '33efeb1f41', calendar: 'cdaeef1594', fest: '134c2303bf', gold: '260cd17ed0' };
 // dedicated, never-reused photographs when sourced (order: visa, memo, manners, terms, calendar, fest, gold)
 const keys = ['visa', 'memo', 'manners', 'terms', 'calendar', 'fest', 'gold'] as const;
@@ -172,5 +174,18 @@ function gold(): Article {
   };
 }
 
-export const articles = (): Article[] => [visa(), memo(), terms(), calendar(), festivals(), gold(), manners()];
+// Articles written in the admin. Body: blank line between blocks, "## " heading, "- " list, "> " highlighted note.
+function parseBody(body: string): Block[] {
+  return body.replace(/\r/g, '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x): Block => {
+    if (x.startsWith('## ')) return { t: 'h2', text: x.slice(3) };
+    if (x.startsWith('> ')) return { t: 'note', text: x.replace(/^> ?/gm, '') };
+    if (x.startsWith('- ')) return { t: 'ul', items: x.split('\n').map((l) => l.replace(/^- /, '')) };
+    return { t: 'p', text: x };
+  });
+}
+const written = (): Article[] => (saved as unknown as SavedArticle[]).map((a) => ({
+  slug: a.slug, title: a.title, lede: a.lede, tag: a.tag || 'Статья', updated: a.updated, cover: a.cover?.id || base.gold,
+  read: Math.max(1, Math.round(a.body.split(/\s+/).length / 180)), blocks: parseBody(a.body),
+}));
+export const articles = (): Article[] => [...written(), visa(), memo(), terms(), calendar(), festivals(), gold(), manners()];
 export const getArticle = (slug: string) => articles().find((a) => a.slug === slug);

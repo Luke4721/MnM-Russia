@@ -1,21 +1,28 @@
+import saved from '@/data/settings.json';
 import type { Collection } from './types';
 
-export const site = {
+const defaults = {
   name: 'MnM Travels',
   brand: 'Monks & Monkeys',
   url: 'https://ru.mnmtravels.com',
   since: 2008,
   office: '163 LGF, Ashram, New Delhi 110014, India',
   phone: '+91 11 4109 4061',
-  phoneHref: 'tel:+911141094061',
   mobile: '+91 88008 89957',
   mobile2: '+91 80102 54885',
   whatsapp: 'https://wa.me/918800889957',
   telegram: 'https://t.me/+918800889957',
   email: 'zapros@mnmtravels.in', // the client's address for enquiries; admin@ is for cooperation
+  instagram: 'https://www.instagram.com/monks_n_monkeys.travels',
+  facebook: 'https://www.facebook.com/monksandmonkeys.travels',
+  youtube: 'https://youtube.com/@monks_n_monkeys.travels',
   title: 'MnM Travels: Индия в цвете. Туры для россиян',
   description: 'Авторские туры по Индии от принимающей компании из Дели: 12 маршрутов по месяцам, праздники, классика, люкс-поезда. Русскоговорящие гиды, небольшие группы.',
 };
+
+// Contacts changed in the admin replace the defaults above.
+const merged = { ...defaults, ...(saved as Partial<typeof defaults>) };
+export const site = { ...merged, phoneHref: 'tel:+' + merged.phone.replace(/\D/g, '') };
 
 export const NAV = [
   { href: '/', label: 'Главная', en: 'Home' },

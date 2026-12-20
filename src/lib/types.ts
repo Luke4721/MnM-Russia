@@ -11,6 +11,12 @@ export type Pkg = {
   cover: Img | null; more: Img[]; coverBorrowed?: boolean;
 };
 export type Collection = '12x' | 'festival' | 'group' | 'b2c' | 'private' | 'unique' | 'luxury' | 'short' | 'neighbors';
+/** Fields the admin can change on a tour. Missing = keep the original. */
+export type TourEdit = {
+  title?: string; tagline?: string; intro?: string[]; hidden?: boolean; cover?: Img;
+  price?: { kind: 'usd' | 'rub' | 'request'; from: number; tables: string[][][] };
+};
+
 export type CatItem = {
   s: string; k: string; c: Collection; t: string; g: string; d: number; n: number; r: string[]; tg: number[]; m: number[]; yr: 0 | 1; wd: string;
   p: null | { c: 'USD' | 'RUB'; v: number; n: string }; dep: string; cv: string; cw: number; ch: number; cc: string; sh: 0 | 1;
