@@ -88,13 +88,18 @@ function Hall({ kind, tone, img, small, inner, calm, onReady }: { kind: 'courtya
   const [img0] = useState(img);
   const first = useLoader(THREE.TextureLoader, `/p/${img0.id}.jpg`);
   const [tex, setTex] = useState<THREE.Texture>(first);
+  const cache = useRef(new Map<string, THREE.Texture>());
   useMemo(() => fitWindow(first, img0), [first, img0]);
   useEffect(() => {
+    const m = cache.current;
     if (img.id === img0.id) { setTex(first); return; }
+    const have = m.get(img.id);
+    if (have) { setTex(have); return; }
     let dead = false;
-    new THREE.TextureLoader().load(`/p/${img.id}.jpg`, (t) => { if (!dead) { fitWindow(t, img); setTex(t); } });
+    new THREE.TextureLoader().load(`/p/${img.id}.jpg`, (t) => { if (dead) { t.dispose(); return; } fitWindow(t, img); m.set(img.id, t); setTex(t); });
     return () => { dead = true; };
   }, [img, img0, first]);
+  useEffect(() => { const m = cache.current; return () => { m.forEach((t) => t.dispose()); m.clear(); }; }, []);
   const M = useMats(tone); const g0 = useMemo(G0, []);
   const floorTex = useMemo(() => tileTexture(tone.floorA, tone.floorB, 7, N * LEN / 2 + 8), [tone, N]);
   const G = useMemo(() => {

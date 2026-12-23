@@ -46,7 +46,7 @@ html.modal-open { overflow: hidden; }
 .pre__sub { text-align: center; max-width: 92vw; letter-spacing: 0.2em; line-height: 1.7; }
 
 /* trust band: four figures, then four recognitions */
-.band { grid-template-columns: repeat(4, 1fr); padding-bottom: 1rem; }
+.band { padding-bottom: 1rem; }
 .band dd + dd.band__proof { text-transform: none; letter-spacing: 0; font-size: var(--t-s); margin-top: 0.3rem; }
 .band__word { font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem) !important; line-height: 1.15 !important; }
 .proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
@@ -103,3 +103,29 @@ html.modal-open { overflow: hidden; }
 @media (max-width: 767px) { .why__list { grid-template-columns: 1fr; } }
 /* keep the figures clear of the chapter dots on the right edge */
 @media (min-width: 900px) { .band, .proof { padding-right: calc(var(--gutter) + 2.6rem); } }
+
+/* hero: client's ticks under the buttons */
+.hero__ticks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-size: var(--t-s); font-weight: 500; }
+.hero__ticks li::before { content: '✓'; color: var(--accent); margin-right: 0.45em; }
+.portal__lede { max-width: 36rem; font-size: var(--t-body); line-height: 1.5; text-shadow: 0 1px 18px rgb(40 10 0 / 0.7); }
+.why__lede { max-width: 44rem; margin-top: 1rem; }
+
+/* header actions inside the burger menu (phones only) */
+.nav-extra { display: none; }
+@media (max-width: 767px) {
+  .nav-extra { display: grid; gap: 1.2rem; margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--line-2); justify-items: start; font-size: var(--t-body); }
+  .nav-extra .btn { font-family: var(--f-body); }
+  .nav-extra li a { display: inline-block; padding-block: 0.4rem; font-family: var(--f-body); font-size: 1.05rem; }
+}
+
+/* phones with 3D: the photo block steps aside, but the caption and the dots stay */
+@media (max-width: 767px) {
+  .gl .hero__photo { display: grid; justify-items: start; gap: 0.2rem; width: 100%; max-height: none; aspect-ratio: auto; position: relative; }
+  .gl .hero__stack { display: none; }
+  .gl .hero__cap { position: static; }
+  .gl .hero__dots { position: static; translate: none; }
+}
+
+/* phones: a blurred header becomes the containing block of the fixed menu and squeezes it to one line; while it is open the header is plain */
+.site-header.menu-open { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--snow); }
+@media (max-width: 767px) { .site-nav > ul { font-family: var(--f-display); font-size: clamp(1.8rem, 8vw, 2.4rem); font-weight: 400; gap: 0.2rem; } .site-nav .sub { font-size: 1.05rem; } }

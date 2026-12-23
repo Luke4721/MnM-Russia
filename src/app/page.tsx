@@ -72,20 +72,21 @@ export default function Home() {
   const nepal = nb.filter((i) => i.r[0] === 'Катманду'), bhutan = nb.filter((i) => i.r[0] === 'Паро');
   const lowest = (xs: typeof nb) => Math.min(...xs.filter((i) => i.p && i.p.c === 'USD').map((i) => i.p!.v));
   const NEIGH = [
-    { k: 'nepal', ru: 'Непал', en: 'Nepal', dru: 'Катманду, Покхара и Читван: древние столицы, Гималаи и джунгли.', den: 'Kathmandu, Pokhara and Chitwan: ancient capitals, the Himalaya and the jungle.', xs: nepal },
-    { k: 'bhutan', ru: 'Бутан', en: 'Bhutan', dru: 'Паро и Тхимпху: монастыри на скалах и страна, где меряют счастье.', den: 'Paro and Thimphu: cliffside monasteries and a country that measures happiness.', xs: bhutan },
+    { k: 'nepal', ru: 'Непал', en: 'Nepal', dru: 'Величие Гималаев и древние храмы', den: 'The grandeur of the Himalaya and ancient temples', xs: nepal },
+    { k: 'bhutan', ru: 'Бутан', en: 'Bhutan', dru: 'Королевство счастья и буддийских традиций', den: 'The kingdom of happiness and Buddhist tradition', xs: bhutan },
   ];
   const cols = months.map((it) => TINTS[it.m[0] - 1]).join(',');
   return (
     <>
       <section className="hero" data-chapter="Начало" aria-labelledby="hero-title">
         <div className="hero__copy">
-          <p className="eyebrow"><T ru="Принимаем гостей в Дели с" en="Welcoming guests in Delhi since" /> {site.since}</p>
-          <h1 id="hero-title" className="display hero__title"><T ru="Индия" en="India," /> <em><T ru="без спешки" en="unhurried" /></em></h1>
-          <p className="lede"><T ru="Авторские туры от принимающей компании из Дели: двенадцать маршрутов по месяцам, праздники и классика. Гиды говорят по-русски." en="Tours by a Delhi host company: twelve routes, one for every month, plus festivals and the classics. Our guides speak Russian." /></p>
+          <p className="eyebrow"><T ru="Принимающая компания из Дели • с" en="A host company in Delhi • since" /> {site.since} <T ru="года" en="" /></p>
+          <h1 id="hero-title" className="display hero__title"><T ru="Индия" en="India," /> <em><T ru="из первых рук" en="first-hand" /></em></h1>
+          <p className="lede"><T ru="Мы сами создаём маршруты, сочетая знаменитые достопримечательности с малоизвестными уголками Индии. Продумываем каждую деталь, бережём ваше время и учитываем ваш бюджет. Путешествуйте с нами круглый год в сопровождении русскоговорящих гидов." en="We design the routes ourselves, combining the famous sights with little-known corners of India. We think through every detail, save your time and respect your budget. Travel with us all year round with Russian-speaking guides." /></p>
           <div className="hero__cta">
             <Link className="btn" href="/destinations"><span className="btn__label"><T ru="Выбрать тур" en="Choose a tour" /></span><span className="btn__arrow" aria-hidden="true">→</span></Link>
           </div>
+          <ul className="hero__ticks"><li><T ru="Туры круглый год" en="Tours all year" /></li><li><T ru="Русскоговорящие гиды" en="Russian-speaking guides" /></li><li><T ru="Индивидуально и в группе" en="Private and group" /></li></ul>
         </div>
         <HeroPhoto />
         <p className="hero__scroll" aria-hidden="true"><span><T ru="листайте" en="scroll" /></span><i /></p>
@@ -131,8 +132,9 @@ export default function Home() {
           <p className="portal__hint eyebrow" aria-hidden="true"><T ru="Откройте дверь" en="Open the door" /></p>
           <div className="portal__img"><Image src={imgSrc(portal.id)} alt="" fill sizes="100vw" quality={72} /></div>
           <div className="portal__text">
-            <p className="eyebrow"><T ru="Глава I" en="Chapter I" /></p>
-            <h2 id="portal-title" className="display"><T ru="Двенадцать месяцев, двенадцать Индий" en="Twelve months, twelve Indias" /></h2>
+            <p className="eyebrow"><T ru="Фирменная коллекция Monks & Monkeys" en="The Monks & Monkeys signature collection" /></p>
+            <h2 id="portal-title" className="display"><T ru="12 месяцев. 12 путешествий. 12 граней Индии." en="12 months. 12 journeys. 12 faces of India." /></h2>
+            <p className="portal__lede"><T ru="Индия настолько многогранна, что одной поездки всегда мало. Мы создали 12 авторских групповых путешествий — по одному на каждый месяц года. Каждый маршрут продуман так, чтобы познакомить вас с регионом в то время, когда он особенно прекрасен." en="India is so many-sided that one trip is never enough. We made 12 group journeys of our own, one for every month. Each route is planned to show you a region at the time it is at its best." /></p>
           </div>
         </div>
       </section>
@@ -180,7 +182,7 @@ export default function Home() {
 
       <section className="section wrap neigh" data-chapter="Соседи" aria-labelledby="neigh-title">
         <div className="neigh__head">
-          <p className="eyebrow"><T ru="Рядом с Индией" en="Next door" /></p>
+          <p className="eyebrow"><T ru="За пределами Индии" en="Beyond India" /></p>
           <h2 id="neigh-title" className="display h-xl" data-words><T ru="От Гималаев до Индийского океана" en="From the Himalaya to the Indian Ocean" /></h2>
           <p className="muted"><T ru="От древних монастырей Гималаев до тропических островов Индийского океана. Отправляйтесь в самостоятельное путешествие по выбранной стране или объедините несколько направлений в одном маршруте вместе с Monks & Monkeys." en="From ancient Himalayan monasteries to tropical islands of the Indian Ocean. Travel to one country on its own, or combine several in one route with Monks & Monkeys." /></p>
           <Link className="alink" href="/destinations?c=neighbors"><T ru="Посмотреть комбинированные туры" en="See the combined tours" /> <span className="alink__arrow" aria-hidden="true">→</span></Link>
@@ -234,7 +236,8 @@ export default function Home() {
       </section>
 
       <section className="section wrap" data-chapter="Забота" aria-labelledby="why-title">
-        <h2 id="why-title" className="display h-xl" data-words><T ru="Почему с нами спокойно" en="Why travelling with us is easy" /></h2>
+        <h2 id="why-title" className="display h-xl" data-words><T ru="Почему выбирают Monks & Monkeys Travels?" en="Why choose Monks & Monkeys Travels?" /></h2>
+        <p className="muted why__lede"><T ru="За каждым нашим маршрутом — личный опыт, профессиональные знания и искреннее желание показать вам Индию во всём её многообразии." en="Behind every route of ours are personal experience, professional knowledge and a sincere wish to show you India in all its variety." /></p>
         <ul className="why__list" data-stagger>{WHY.map(([t, d, te, de]) => <li key={t}><h3 className="display h-m"><T ru={t} en={te} /></h3><p className="muted"><T ru={d} en={de} /></p></li>)}</ul>
       </section>
 
