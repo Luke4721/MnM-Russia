@@ -2,7 +2,7 @@
 // A different room of one Rajasthani fort palace behind every page, all low-poly and warm. Scrolling walks the camera slowly through it;
 // nothing reacts to the pointer, and the Calm switch freezes it. Scenes: courtyard (home, programmes), jali gallery (catalogue, blog),
 // durbar hall (luxury), Hawa Mahal facade (gallery), chhatri terrace (about), fort gate (contact).
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MOODS } from './moods';
@@ -76,14 +76,25 @@ const HALLS: Record<string, HallCfg> = {
 };
 const LEN = 4.4;
 
+function fitWindow(tex: THREE.Texture, img: Img) {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const a = img.w / img.h, pa = 5.4 / 6.6;
+  if (a > pa) { tex.repeat.set(pa / a, 1); tex.offset.set((1 - pa / a) / 2, 0); } else { tex.repeat.set(1, a / pa); tex.offset.set(0, (1 - a / pa) / 2); }
+}
+
 function Hall({ kind, tone, img, small, inner, calm, onReady }: { kind: 'courtyard' | 'gallery' | 'durbar'; tone: Tone; img: Img; small: boolean; inner: boolean; calm: boolean; onReady: () => void }) {
   const cfg = HALLS[kind]; const N = small ? Math.min(cfg.N, 14) : cfg.N;
-  const tex = useLoader(THREE.TextureLoader, `/p/${img.id}.jpg`);
-  useMemo(() => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const a = img.w / img.h, pa = 5.4 / 6.6;
-    if (a > pa) { tex.repeat.set(pa / a, 1); tex.offset.set((1 - pa / a) / 2, 0); } else { tex.repeat.set(1, a / pa); tex.offset.set(0, (1 - a / pa) / 2); }
-  }, [tex, img]);
+  // The window photograph can change while the hall stays up (hero slideshow): the old one stays until the new one has loaded.
+  const [img0] = useState(img);
+  const first = useLoader(THREE.TextureLoader, `/p/${img0.id}.jpg`);
+  const [tex, setTex] = useState<THREE.Texture>(first);
+  useMemo(() => fitWindow(first, img0), [first, img0]);
+  useEffect(() => {
+    if (img.id === img0.id) { setTex(first); return; }
+    let dead = false;
+    new THREE.TextureLoader().load(`/p/${img.id}.jpg`, (t) => { if (!dead) { fitWindow(t, img); setTex(t); } });
+    return () => { dead = true; };
+  }, [img, img0, first]);
   const M = useMats(tone); const g0 = useMemo(G0, []);
   const floorTex = useMemo(() => tileTexture(tone.floorA, tone.floorB, 7, N * LEN / 2 + 8), [tone, N]);
   const G = useMemo(() => {

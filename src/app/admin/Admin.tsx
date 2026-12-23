@@ -162,7 +162,7 @@ function Settings({ say }: { say: Say }) {
   );
 }
 
-type Lead = { at: string; name: string; contact: string; tour: string; people: number; message: string };
+type Lead = { at: string; who?: string; org?: string; name: string; contact: string; tour: string; people: number; message: string };
 
 function Inbox({ say }: { say: Say }) {
   const [rows, reload] = useLoad<Lead[]>('?r=inbox', say);
@@ -172,8 +172,8 @@ function Inbox({ say }: { say: Say }) {
       <button type="button" className="adm-ghost" onClick={reload}>Refresh</button>
       {!rows ? <p>Loading…</p> : !rows.length ? <p>No enquiries saved yet.</p> : (
         <div className="adm-scroll"><table className="adm-leads">
-          <thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Tour</th><th>People</th><th>Message</th></tr></thead>
-          <tbody>{rows.map((l) => <tr key={l.at}><td>{new Date(l.at).toLocaleString('en-IN')}</td><td>{l.name}</td><td>{l.contact}</td><td>{l.tour}</td><td>{l.people}</td><td>{l.message}</td></tr>)}</tbody>
+          <thead><tr><th>Date</th><th>Type</th><th>Name</th><th>Contact</th><th>Tour</th><th>People</th><th>Message</th></tr></thead>
+          <tbody>{rows.map((l) => <tr key={l.at}><td>{new Date(l.at).toLocaleString('en-IN')}</td><td>{l.who || "Турист"}{l.org ? ", " + l.org : ""}</td><td>{l.name}</td><td>{l.contact}</td><td>{l.tour}</td><td>{l.people}</td><td>{l.message}</td></tr>)}</tbody>
         </table></div>
       )}
     </>

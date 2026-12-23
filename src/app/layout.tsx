@@ -17,6 +17,7 @@ import '@/styles/inner.css';
 import '@/styles/motion.css';
 import '@/styles/luxury.css';
 import '@/styles/castle.css';
+import '@/styles/review.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

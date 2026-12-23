@@ -41,7 +41,8 @@ export function Aura({ home, lux }: { home: Img; lux: Img }) {
   }, []);
   const room = roomFor(path);
   const img = path.startsWith('/luxury') ? lux : win && win.path === path ? win.img : home;
-  const key = `${room.scene}-${room.tone}-${img.id}`;
+  // the home hero swaps its window photograph in place; other pages rebuild the room for a new one
+  const key = path === '/' ? `${room.scene}-${room.tone}` : `${room.scene}-${room.tone}-${img.id}`;
   const prev = useRef(key);
   // same room on the next page: tell the doors straight away, there is no new scene to wait for
   useEffect(() => { const same = prev.current === key; prev.current = key; if (!same) return; const t = setTimeout(() => dispatchEvent(new Event('castle-ready')), 60); return () => clearTimeout(t); }, [path, key]);

@@ -44,10 +44,10 @@ export async function POST(req: Request) {
   const r = b as Record<string, unknown>;
   if (r.company) return Response.json({ ok: true }); // honeypot: bots fill it, people never see it
   const people = Number(r.people);
-  const ok = str(r.name, 1, 80) && str(r.contact, 3, 120) && str(r.tour ?? '', 0, 80) && Number.isInteger(people) && people >= 1 && people <= 50 && (r.message == null || str(r.message, 0, 1000));
+  const ok = str(r.name, 1, 80) && str(r.contact, 3, 120) && str(r.tour ?? '', 0, 80) && str(r.who ?? '', 0, 40) && str(r.org ?? '', 0, 120) && Number.isInteger(people) && people >= 1 && people <= 50 && (r.message == null || str(r.message, 0, 1000));
   if (!ok) return Response.json({ ok: false }, { status: 422 });
   if (tooMany(req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown')) return Response.json({ ok: false }, { status: 429 });
-  const lead = { name: clean(r.name), contact: clean(r.contact), tour: clean(r.tour), people, message: clean(r.message) };
+  const lead = { who: clean(r.who), org: clean(r.org), name: clean(r.name), contact: clean(r.contact), tour: clean(r.tour), people, message: clean(r.message) };
   console.log('[zayavka]', JSON.stringify(lead)); // kept in the server log even if the email fails
   // Kept for the admin inbox. A storage problem must not stop the email.
   const at = new Date().toISOString();
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     .catch((e) => console.error('[zayavka] not saved', e));
   const sent = await deliver(
     `Заявка с сайта: ${lead.name}`,
-    `Имя: ${lead.name}\nКонтакт: ${lead.contact}\nТур: ${lead.tour || 'не выбран'}\nЧеловек: ${people}\nЧто важно: ${lead.message || '-'}`,
+    `Кто: ${lead.who || 'Турист'}${lead.org ? ', ' + lead.org : ''}\nИмя: ${lead.name}\nКонтакт: ${lead.contact}\nТур: ${lead.tour || 'не выбран'}\nЧеловек: ${people}\nЧто важно: ${lead.message || '-'}`,
   );
   return Response.json({ ok: sent }, { status: sent ? 200 : 502 });
 }

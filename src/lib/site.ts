@@ -16,7 +16,7 @@ const defaults = {
   instagram: 'https://www.instagram.com/monks_n_monkeys.travels',
   facebook: 'https://www.facebook.com/monksandmonkeys.travels',
   youtube: 'https://youtube.com/@monks_n_monkeys.travels',
-  title: 'MnM Travels: Индия в цвете. Туры для россиян',
+  title: 'Туры в Индию с русскоговорящими гидами | Monks & Monkeys Travels',
   description: 'Авторские туры по Индии от принимающей компании из Дели: 12 маршрутов по месяцам, праздники, классика, люкс-поезда. Русскоговорящие гиды, небольшие группы.',
 };
 
@@ -31,6 +31,18 @@ export const NAV = [
   { href: '/gallery', label: 'Галерея', en: 'Gallery' },
   { href: '/about', label: 'О нас', en: 'About' },
   { href: '/blog', label: 'Блог', en: 'Blog' },
+  { href: '/contact', label: 'Контакты', en: 'Contact' },
+];
+
+// The logo links home, so the header has no "Главная". Gallery and Blog sit under "О нас" here and stay in the footer list (NAV).
+export const HEAD_NAV: { href: string; label: string; en: string; sub?: { href: string; label: string; en: string }[] }[] = [
+  { href: '/destinations', label: 'Направления', en: 'Destinations' },
+  { href: '/luxury', label: 'Люкс', en: 'Luxury' },
+  { href: '/about', label: 'О нас', en: 'About', sub: [
+    { href: '/about', label: 'О компании', en: 'About the company' },
+    { href: '/gallery', label: 'Галерея', en: 'Gallery' },
+    { href: '/blog', label: 'Блог', en: 'Blog' },
+  ] },
   { href: '/contact', label: 'Контакты', en: 'Contact' },
 ];
 

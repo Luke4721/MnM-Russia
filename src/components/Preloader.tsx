@@ -51,7 +51,7 @@ export function Preloader() {
           <path className="pre__draw" d="M6 192H154" stroke="#c99a3c" strokeWidth="2" />
         </svg>
         <div className="pre__name">MONKS &amp; MONKEYS</div>
-        <div className="pre__sub">India · Nepal · Bhutan</div>
+        <div className="pre__sub">Индия · Непал · Бутан · Тибет · Шри-Ланка · и не только…</div>
         <div className="pre__n">00</div>
       </div>
     </div>
