@@ -2,24 +2,26 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Bloom } from '@/components/Bloom';
+import { Book, type BookMonth } from '@/components/Book';
 import { EnquiryButton } from '@/components/Enquiry';
 import { HeroPhoto } from '@/components/HeroPhoto';
+import { Rail, type RailItem } from '@/components/Rail';
 import { Tilt } from '@/components/Tilt';
 import { T } from '@/components/Lang';
 import { RequestForm } from '@/components/RequestForm';
-import { Ticket } from '@/components/Ticket';
 import { articles } from '@/lib/blog';
-import { catByCode, catByCodes, catalog, heroImgs } from '@/lib/data';
-import { MONTHS, fmtPrice, imgSrc, site } from '@/lib/site';
+import { catByCode, catalog } from '@/lib/data';
+import { fmtPrice, imgSrc, site } from '@/lib/site';
 
 // Each language home page names the other as its alternate, as hreflang requires. The English main site lists this page back.
 export const metadata: Metadata = { alternates: { canonical: './', languages: { ru: site.url + '/', en: 'https://www.mnmtravels.com/', 'x-default': 'https://www.mnmtravels.com/' } } };
 
 const STEPS = [
-  ['Заявка', 'Напишите, когда можете поехать и что хотите увидеть. Пришлём программу, отели и цену на ваши даты.', 'Request', 'Tell us when you can travel and what you want to see. We send a programme, hotels and a price for your dates.'],
-  ['Виза', 'Поможем с электронной визой. Нужны загранпаспорт, фото и анкета; месячную визу обычно рассматривают около 72 часов.', 'Visa', 'We help with the e-visa. You need a passport, a photo and a form; a one-month visa is usually processed in about 72 hours.'],
-  ['Встреча', 'В аэропорту Дели вас ждёт представитель с табличкой Monks & Monkeys Travels и вашей фамилией.', 'Arrival', 'A representative waits at Delhi airport with a Monks & Monkeys Travels sign and your surname.'],
-  ['Дорога', 'Русскоговорящий гид, транспорт с кондиционером, отели у памятников, налоги и парковки уже в цене.', 'The road', 'A Russian-speaking guide, air-conditioned transport, hotels near the monuments, taxes and parking all included.'],
+  ['Заявка', 'Выберите понравившийся тур или расскажите нам о своих пожеланиях, предполагаемых датах поездки и количестве путешественников.', 'Request', 'Choose a tour you like, or tell us your wishes, expected dates and how many people are travelling.'],
+  ['Подбор программы', 'Мы предложим подходящий маршрут, варианты размещения и рассчитаем стоимость путешествия с учётом ваших пожеланий.', 'Choosing the programme', 'We suggest a suitable route and accommodation and calculate the price with your wishes in mind.'],
+  ['Бронирование и оплата', 'После согласования программы мы сообщим условия бронирования и оплаты, подтвердим услуги и предоставим необходимые документы.', 'Booking and payment', 'Once the programme is agreed we explain the booking and payment terms, confirm the services and send the documents.'],
+  ['Подготовка к поездке', 'Проконсультируем по вопросам оформления визы, выбора авиабилетов и подготовки к путешествию. Вы получите памятку туриста и контактную информацию принимающей стороны.', 'Getting ready', 'We advise on the visa, flights and preparation. You receive a traveller’s guide and the contact details of the host team.'],
+  ['Встреча и сопровождение', 'Вас встретит наш представитель. На протяжении всего путешествия наша команда будет на связи с вами 24 часа в сутки.', 'Meeting and support', 'Our representative meets you. Throughout the journey our team is in touch with you 24 hours a day.'],
 ];
 const WHY = [
   ['Собственные авторские маршруты', 'Мы самостоятельно разрабатываем наши программы. За годы работы создали обширную коллекцию путешествий — от классических маршрутов до уникальных экспедиций в малоизвестные уголки Индии.', 'Our own routes', 'We design every programme ourselves. Over the years we have built a large collection, from the classic routes to expeditions into little-known corners of India.'],
@@ -58,16 +60,13 @@ const BEYOND: [string, string, string, string][] = [
   ['Сейшельские острова', 'Seychelles', 'Гранитные скалы и заповедные пляжи', 'Granite rocks and protected beaches'],
   ['Мадагаскар', 'Madagascar', 'Баобабы, лемуры и удивительная природа', 'Baobabs, lemurs and remarkable wildlife'],
 ];
-const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-// Muted warm washes for the month journey: one family, so the page never shouts.
-const TINTS = ['#f3e5d0', '#f4e1c9', '#f3ddc9', '#f0d9cc', '#ecdcc9', '#e8dcc6', '#e6dccb', '#ebdcc9', '#f0dec6', '#f1dbc0', '#f0d6bb', '#edd2c0'];
 
 export default function Home() {
   const months = catalog.items.filter((i) => i.c === '12x').sort((a, b) => a.m[0] - b.m[0]);
-  const featured = catByCodes(['MnM 3-08', 'MnM 1-01', 'MnM 2-08']);
+  const bookMonths: BookMonth[] = months.map((it) => ({ s: it.s, m: it.m[0], t: it.t, g: it.g, d: it.d, price: it.p ? fmtPrice(it.p.c, it.p.v) : '', img: it.cv, c: it.cc }));
+  const rail: RailItem[] = WAYS.map(([c, tr, dr, te, de, code, href]) => ({ href, ru: tr, en: te, dru: dr, den: de, img: (catByCode(code) || catalog.items.find((x) => x.c === c))!.cv }));
   const posts = articles().slice(0, 3);
   const total = catalog.items.length;
-  const portal = heroImgs[1];
   const nb = catalog.items.filter((i) => i.c === 'neighbors');
   const nepal = nb.filter((i) => i.r[0] === 'Катманду'), bhutan = nb.filter((i) => i.r[0] === 'Паро');
   const lowest = (xs: typeof nb) => Math.min(...xs.filter((i) => i.p && i.p.c === 'USD').map((i) => i.p!.v));
@@ -75,7 +74,6 @@ export default function Home() {
     { k: 'nepal', ru: 'Непал', en: 'Nepal', dru: 'Величие Гималаев и древние храмы', den: 'The grandeur of the Himalaya and ancient temples', xs: nepal },
     { k: 'bhutan', ru: 'Бутан', en: 'Bhutan', dru: 'Королевство счастья и буддийских традиций', den: 'The kingdom of happiness and Buddhist tradition', xs: bhutan },
   ];
-  const cols = months.map((it) => TINTS[it.m[0] - 1]).join(',');
   return (
     <>
       <section className="hero" data-chapter="Начало" aria-labelledby="hero-title">
@@ -92,10 +90,6 @@ export default function Home() {
         <p className="hero__scroll" aria-hidden="true"><span><T ru="листайте" en="scroll" /></span><i /></p>
       </section>
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee__in">{[0, 1].map((k) => <span key={k}>Дели · Агра · Джайпур · Варанаси · Керала · Раджастхан · Гоа · Ладакх · Ришикеш · Удайпур · Кхаджурахо · Амритсар · </span>)}</div>
-      </div>
-
       <dl className="band wrap">
         <div><dt data-count={site.since}>{site.since}</dt><dd><T ru="Год основания" en="Founded" /></dd><dd className="band__proof"><T ru="Принимающая компания из Дели" en="A host company in Delhi" /></dd></div>
         <div><dt data-count={total}>{total}</dt><dd><T ru="Туристических программ" en="Tour programmes" /></dd><dd className="band__proof"><T ru="Считаем по программам в каталоге" en="Counted from the catalogue" /></dd></div>
@@ -111,73 +105,15 @@ export default function Home() {
 
       <section className="section wrap" data-chapter="Туры" aria-labelledby="ways-title">
         <h2 id="ways-title" className="display h-xl" data-words><T ru="Выберите своё путешествие" en="Choose your journey" /></h2>
-        <ul className="ways" data-stagger>
-          {WAYS.map(([c, tr, dr, te, de, code, href]) => {
-            const it = catByCode(code) || catalog.items.find((x) => x.c === c);
-            return (
-              <li key={c}>
-                <Link href={href} className="way">
-                  {it && <span className="way__img"><Image src={imgSrc(it.cv)} alt="" fill sizes="(max-width: 767px) 46vw, 24vw" quality={70} /></span>}
-                  <span className="way__body"><span className="way__t display"><T ru={tr} en={te} /></span><span className="way__d"><T ru={dr} en={de} /></span></span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <Rail items={rail} />
         <p className="ways__more"><Link className="alink" href="/destinations"><T ru="Смотреть все туры" en="See all tours" /> <span className="alink__arrow" aria-hidden="true">→</span></Link></p>
       </section>
 
-      <section className="portal" data-chapter="Месяцы" aria-labelledby="portal-title">
-        <div className="portal__stage">
-          <p className="portal__hint eyebrow" aria-hidden="true"><T ru="Откройте дверь" en="Open the door" /></p>
-          <div className="portal__img"><Image src={imgSrc(portal.id)} alt="" fill sizes="100vw" quality={72} /></div>
-          <div className="portal__text">
-            <p className="eyebrow"><T ru="Фирменная коллекция Monks & Monkeys" en="The Monks & Monkeys signature collection" /></p>
-            <h2 id="portal-title" className="display"><T ru="12 месяцев. 12 путешествий. 12 граней Индии." en="12 months. 12 journeys. 12 faces of India." /></h2>
-            <p className="portal__lede"><T ru="Индия настолько многогранна, что одной поездки всегда мало. Мы создали 12 авторских групповых путешествий — по одному на каждый месяц года. Каждый маршрут продуман так, чтобы познакомить вас с регионом в то время, когда он особенно прекрасен." en="India is so many-sided that one trip is never enough. We made 12 group journeys of our own, one for every month. Each route is planned to show you a region at the time it is at its best." /></p>
-          </div>
-        </div>
-      </section>
-
-      <section className="hs-wrap" aria-label="Маршруты по месяцам">
-      <div className="hs" id="god" data-colors={cols}>
-        <div className="hs__head">
-          <p className="eyebrow"><T ru="Выберите месяц" en="Choose a month" /></p>
-          <p className="hs__count" aria-hidden="true">01 / {months.length}</p>
-          <div className="hs__bar" aria-hidden="true"><i /></div>
-        </div>
-        <ul className="hs__track">
-          {months.map((it) => (
-            <li key={it.s} className="mcard">
-              <Link href={`/destinations/${it.s}`}>
-                <span className="mcard__m display"><T ru={MONTHS[it.m[0] - 1]} en={MONTHS_EN[it.m[0] - 1]} /></span>
-                <div className="mcard__img"><Image src={imgSrc(it.cv)} alt="" width={it.cw} height={it.ch} sizes="(max-width: 767px) 80vw, 30vw" quality={70} /></div>
-                <span className="mcard__r display">{it.t.split(':')[0]}</span>
-                <span className="mcard__meta">{it.d} <T ru="дн." en="days" />{it.p ? ` · ${fmtPrice(it.p.c, it.p.v)}` : ''}</span>
-              </Link>
-            </li>
-          ))}
-          <li className="mcard mcard--end"><Link href="/destinations?c=12x" className="display"><T ru="Все маршруты" en="All routes" /> <span aria-hidden="true">→</span></Link></li>
-        </ul>
-      </div>
-      </section>
-
-      <section className="section wrap" data-chapter="Выбор" aria-labelledby="first-title">
-        <h2 id="first-title" className="display h-xl" data-words><T ru="В Индию — впервые или снова?" en="India: the first time, or again?" /></h2>
-        <p className="muted first__lede"><T ru="Собираетесь в Индию впервые или уже успели влюбиться в эту страну? Откройте для себя новые маршруты и познакомьтесь с нашими особыми рекомендациями на этот год." en="Going to India for the first time, or already in love with it? Find new routes and our recommendations for this year." /></p>
-        <ul className="first" data-stagger>
-          {FIRST.map(([kr, ke, tr, te, dr, de, img, href, cta, w, h]) => (
-            <li key={tr}>
-              <Link href={href} className="fcard">
-                <span className="fcard__img"><Image src={imgSrc(img)} alt="" width={w} height={h} sizes="(max-width: 767px) 80vw, 24vw" quality={70} /></span>
-                <span className="eyebrow"><T ru={kr} en={ke} /></span>
-                <span className="fcard__t display"><T ru={tr} en={te} /></span>
-                <span className="fcard__d muted"><T ru={dr} en={de} /></span>
-                <span className="alink"><T ru={cta} en={FIRST_EN_CTA[cta]} /> <span className="alink__arrow" aria-hidden="true">→</span></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <section className="section wrap" data-chapter="Месяцы" aria-labelledby="portal-title" id="god">
+        <p className="eyebrow"><T ru="Фирменная коллекция Monks & Monkeys" en="The Monks & Monkeys signature collection" /></p>
+        <h2 id="portal-title" className="display h-xl" data-words><T ru="12 месяцев. 12 путешествий. 12 граней Индии." en="12 months. 12 journeys. 12 faces of India." /></h2>
+        <p className="muted book__lede"><T ru="Индия настолько многогранна, что одной поездки всегда мало. Мы создали 12 авторских групповых путешествий — по одному на каждый месяц года. Каждый маршрут продуман так, чтобы познакомить вас с регионом в то время, когда он особенно прекрасен." en="India is so many-sided that one trip is never enough. We made 12 group journeys of our own, one for every month. Each route is planned to show you a region at the time it is at its best." /></p>
+        <Book months={bookMonths} />
       </section>
 
       <section className="section wrap neigh" data-chapter="Соседи" aria-labelledby="neigh-title">
@@ -208,12 +144,22 @@ export default function Home() {
         </ul>
       </section>
 
-      <section className="section wrap" data-chapter="Старт" aria-labelledby="feat-title">
-        <div className="featured__head">
-          <h2 id="feat-title" className="display h-xl" data-words><T ru="С чего начать" en="Where to start" /></h2>
-          <Link className="alink" href="/destinations"><T ru="Все" en="All" /> {total} <T ru="программ" en="programmes" /> <span className="alink__arrow" aria-hidden="true">→</span></Link>
-        </div>
-        <div className="tickets">{featured.map((it, i) => <div key={it.s} data-reveal><Tilt max={6}><Ticket it={it} priority={i === 0} /></Tilt></div>)}</div>
+      <section className="section wrap" data-chapter="Выбор" aria-labelledby="first-title">
+        <h2 id="first-title" className="display h-xl" data-words><T ru="В Индию — впервые или снова?" en="India: the first time, or again?" /></h2>
+        <p className="muted first__lede"><T ru="Собираетесь в Индию впервые или уже успели влюбиться в эту страну? Откройте для себя новые маршруты и познакомьтесь с нашими особыми рекомендациями на этот год." en="Going to India for the first time, or already in love with it? Find new routes and our recommendations for this year." /></p>
+        <ul className="first" data-stagger>
+          {FIRST.map(([kr, ke, tr, te, dr, de, img, href, cta, w, h]) => (
+            <li key={tr}>
+              <Link href={href} className="fcard">
+                <span className="fcard__img"><Image src={imgSrc(img)} alt="" width={w} height={h} sizes="(max-width: 767px) 80vw, 24vw" quality={70} /></span>
+                <span className="eyebrow"><T ru={kr} en={ke} /></span>
+                <span className="fcard__t display"><T ru={tr} en={te} /></span>
+                <span className="fcard__d muted"><T ru={dr} en={de} /></span>
+                <span className="alink"><T ru={cta} en={FIRST_EN_CTA[cta]} /> <span className="alink__arrow" aria-hidden="true">→</span></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="section wrap" data-chapter="Отдых" aria-labelledby="well-title">
@@ -242,11 +188,11 @@ export default function Home() {
       </section>
 
       <section className="section wrap" data-chapter="Путь" aria-labelledby="steps-title">
-        <h2 id="steps-title" className="display h-xl" data-words><T ru="От заявки до первого чая в Дели" en="From request to the first chai in Delhi" /></h2>
+        <h2 id="steps-title" className="display h-xl" data-words><T ru="От заявки до первого чая в Индии" en="From request to the first chai in India" /></h2>
         <ol className="steps" data-stagger>
-          {STEPS.map(([t, d, te, de], i) => <li key={t}><span className="deva" aria-hidden="true">{['१', '२', '३', '४'][i]}</span><h3 className="display h-m"><T ru={t} en={te} /></h3><p><T ru={d} en={de} /></p></li>)}
+          {STEPS.map(([t, d, te, de], i) => <li key={t}><span className="deva" aria-hidden="true">{['१', '२', '३', '४', '५'][i]}</span><h3 className="display h-m"><T ru={t} en={te} /></h3><p><T ru={d} en={de} /></p></li>)}
         </ol>
-        <p style={{ marginTop: '1.6rem' }}><Link className="alink" href="/blog/viza-v-indiyu-dlya-rossiyan"><T ru="Подробно про визу" en="More about the visa" /> <span className="alink__arrow" aria-hidden="true">→</span></Link></p>
+        <p style={{ marginTop: '1.6rem' }}><Link className="alink" href="/blog/viza-v-indiyu-dlya-rossiyan"><T ru="Подробно про визу" en="More about the visa" /> <span className="alink__arrow" aria-hidden="true">→</span></Link> &nbsp; <EnquiryButton className="alink"><T ru="Оставить заявку" en="Send an enquiry" /> <span className="alink__arrow" aria-hidden="true">→</span></EnquiryButton></p>
       </section>
 
       <section className="section wrap" data-chapter="Статьи" aria-labelledby="posts-title">
@@ -268,8 +214,9 @@ export default function Home() {
 
       <section className="section wrap g12 request" data-chapter="Заявка" id="zayavka" aria-labelledby="req-title">
         <div className="request__head">
-          <h2 id="req-title" className="display h-xl" data-words><T ru="Подберём месяц и маршрут" en="Let us pick your month and route" /></h2>
-          <p className="muted"><T ru="Напишите, когда можете поехать и что хотите увидеть. Пришлём программу, отели и цену на ваши даты." en="Tell us when you can travel and what you want to see. We will send a programme, hotels and a price for your dates." /></p>
+          <h2 id="req-title" className="display h-xl" data-words><T ru="Давайте спланируем ваше путешествие" en="Let us plan your journey" /></h2>
+          <p className="muted"><T ru="Расскажите нам о своих интересах, пожеланиях и планах. Даже если вы ещё не определились с маршрутом или датами поездки, наши специалисты помогут выбрать направление и подготовят индивидуальное предложение." en="Tell us about your interests, wishes and plans. Even if you have not yet chosen a route or dates, our specialists will help you pick a destination and prepare an individual offer." /></p>
+          <p className="eyebrow"><T ru="Консультация на русском языке" en="Consultation in Russian" /></p>
           <ul className="direct">
             <li><a className="alink" href={site.whatsapp} target="_blank" rel="noopener noreferrer"><T ru="Написать в WhatsApp" en="Message on WhatsApp" /> <span className="alink__arrow" aria-hidden="true">→</span></a></li>
             <li><a className="alink" href={site.phoneHref}><T ru="Позвонить" en="Call" />: {site.phone}</a></li>

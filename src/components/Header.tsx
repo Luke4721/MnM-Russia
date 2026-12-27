@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { HEAD_NAV, site } from '@/lib/site';
 import { Enquiry, openEnquiry } from './Enquiry';
+import { ReachNumbers } from './ReachNumbers';
 import { LangToggle, T, useLang } from './Lang';
 
 /** "Связаться с нами": every way to reach the office in one dropdown. */
@@ -18,17 +19,11 @@ function Contact() {
     addEventListener('pointerdown', off); addEventListener('keydown', esc);
     return () => { removeEventListener('pointerdown', off); removeEventListener('keydown', esc); };
   }, [open]);
-  const tel = (n: string) => 'tel:+' + n.replace(/\D/g, '');
   return (
     <div ref={ref} className="header__phone reach">
       <button type="button" className="reach__btn" aria-expanded={open} aria-controls={open ? 'contact-list' : undefined} onClick={() => setOpen((o) => !o)}><T ru="Связаться с нами" en="Contact us" /></button>
       {open && (
-        <ul id="contact-list" className="reach__list">
-          <li><a href={site.phoneHref}><b><T ru="Офис в Дели" en="Delhi office" /></b>{site.phone}</a></li>
-          <li><a href={site.whatsapp} target="_blank" rel="noopener noreferrer"><b>WhatsApp</b>{site.mobile}</a></li>
-          <li><a href={site.telegram} target="_blank" rel="noopener noreferrer"><b>Telegram</b>{site.mobile}</a></li>
-          <li><a href={tel(site.mobile2)}><b><T ru="Телефон" en="Phone" /></b>{site.mobile2}</a></li>
-        </ul>
+        <div id="contact-list" className="reach__list"><ReachNumbers /></div>
       )}
     </div>
   );
@@ -69,11 +64,7 @@ export function Header() {
         </ul>
         <div className="nav-extra">
           <button type="button" className="btn" onClick={() => { setOpen(false); openEnquiry(); }}><span className="btn__label"><T ru="Оставить заявку" en="Send an enquiry" /></span></button>
-          <ul>
-            <li><a href={site.phoneHref}>{site.phone}</a></li>
-            <li><a href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp {site.mobile}</a></li>
-            <li><a href={site.telegram} target="_blank" rel="noopener noreferrer">Telegram</a></li>
-          </ul>
+          <ReachNumbers />
         </div>
       </nav>
       <div className="header__right">

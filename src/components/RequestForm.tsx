@@ -26,8 +26,10 @@ export function RequestForm({ tour = '', tourLabel = '', id = 'request', topic =
   if (state === 'ok') {
     return (
       <div className="form-done" role="status">
-        <p className="form-done__title">Спасибо, заявка у нас.</p>
-        <p>Мы напишем вам с подборкой дат, отелей и ценой. Дели на 2,5 часа впереди Москвы, поэтому утром ответ может прийти раньше, чем вы проснётесь.</p>
+        <p className="form-done__title">Спасибо за вашу заявку!</p>
+        <p>Мы получили ваше сообщение. Наш специалист свяжется с вами выбранным способом связи.</p>
+        <p>С нетерпением ждём возможности организовать ваше путешествие!</p>
+        <p className="muted">Команда Monks &amp; Monkeys Travels</p>
       </div>
     );
   }
