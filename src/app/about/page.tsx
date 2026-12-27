@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Bloom } from '@/components/Bloom';
 import { catalog, gallery } from '@/lib/data';
 import geo from '@/data/geo.json';
+import { Founders, Posts, Steps, Why } from '@/components/HomeParts';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -11,18 +12,6 @@ export const metadata: Metadata = {
 };
 
 const PLACES = geo as [string, number, number][];
-const USP = [
-  ['Максимум насыщенности без спешки', 'В программе каждый час использован с пользой, но с балансом между осмотром великих памятников и вашим комфортом.'],
-  ['Лучшая логистика в Дели', 'Наши отели недалеко друг от друга и близко к объектам. Это экономит до двух часов в день на пробках: утром можно дольше отдыхать, вечером быстрее вернуться в отель.'],
-  ['Проверено лично: цена и качество', 'Мы выбираем отели, в которых уверены сами. Вы получаете сервис и уют за честную цену, без переплат.'],
-  ['Профессиональные гиды', 'С вами работают штатные гиды компании со стажем. Они не просто пересказывают факты, а влюбляют в культуру и традиции Индии.'],
-  ['Гарантированный небольшие группы', 'В классическом Золотом треугольнике не нужно ждать сбора группы.'],
-  ['Индия из первых рук', 'Мы принимающий оператор в Дели и знаем маршрут до мелочей. Вопросы на месте решаем быстро.'],
-  ['Фото-стопы в лучших местах', 'Гиды знают секретные точки для лучших кадров у Тадж-Махала и в «Розовом городе».'],
-  ['Погружение в колорит', 'Кроме дворцов мы включаем живые рынки и знакомство с местным бытом, чтобы вы увидели настоящую Индию.'],
-  ['Безопасность и сопровождение', 'Полный контроль качества на каждом этапе: от встречи в аэропорту до прощального трансфера.'],
-];
-
 export default function About() {
   const dots = PLACES;
   const lk = Math.cos((22 * Math.PI) / 180), W = 900, H = 760, s = Math.min((W - 60) / (35 * lk), (H - 60) / 31);
@@ -45,6 +34,10 @@ export default function About() {
         {pic && <div className="about__photo"><Bloom id={pic.id} w={pic.w} h={pic.h} c={pic.c} alt={pic.t} sizes="(max-width: 767px) 92vw, 36vw" /></div>}
       </section>
 
+      <Founders />
+      <Why />
+      <Steps />
+
       <section className="about__facts wrap" aria-label="Коротко о нас">
         <dl>
           <div><dt>{site.since}</dt><dd>год, с которого мы принимаем гостей</dd></div>
@@ -65,12 +58,7 @@ export default function About() {
         </svg>
       </section>
 
-      <section className="about__usp section wrap" aria-labelledby="usp-h">
-        <h2 id="usp-h" className="display h-xl" data-split="lines">Чем мы отличаемся</h2>
-        <ul className="why__list">
-          {USP.map(([t, d], i) => <li key={t} data-reveal="up" data-delay={String((i % 3) * 0.08)}><h3 className="display h-m">{t}</h3><p className="muted">{d}</p></li>)}
-        </ul>
-      </section>
+      <Posts />
 
       <section className="about__trust section wrap g12" aria-labelledby="trust-h">
         <h2 id="trust-h" className="display h-l">Нам доверяют</h2>

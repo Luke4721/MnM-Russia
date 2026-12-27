@@ -102,7 +102,7 @@ export function Motion() {
       // Marquee
       qa<HTMLElement>('.marquee__in').forEach((m, i) => gsap.to(m, { xPercent: i % 2 ? 50 : -50, ease: 'none', scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom top', scrub: 0.5 } }));
       // Depth: sections swing up out of the page, and tagged layers travel at their own speed
-      qa<HTMLElement>('.section').forEach((el) => gsap.fromTo(el, { y: 28 }, { y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 55%', scrub: true } }));
+      qa<HTMLElement>('.section:not(#god)').forEach((el) => gsap.fromTo(el, { y: 28 }, { y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 55%', scrub: true } }));
       qa<HTMLElement>('[data-speed]').forEach((el) => gsap.to(el, { yPercent: -(+(el.dataset.speed || 0)) * 100, ease: 'none', scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } }));
       // Parallax images
       qa<HTMLElement>('[data-parallax] img').forEach((im) => gsap.fromTo(im, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: im.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));

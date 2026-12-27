@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bloom } from '@/components/Bloom';
 import { Book, type BookMonth } from '@/components/Book';
 import { EnquiryButton } from '@/components/Enquiry';
 import { HeroPhoto } from '@/components/HeroPhoto';
@@ -9,30 +8,12 @@ import { Rail, type RailItem } from '@/components/Rail';
 import { Tilt } from '@/components/Tilt';
 import { T } from '@/components/Lang';
 import { RequestForm } from '@/components/RequestForm';
-import { articles } from '@/lib/blog';
 import { catByCode, catalog } from '@/lib/data';
 import { fmtPrice, imgSrc, site } from '@/lib/site';
 
 // Each language home page names the other as its alternate, as hreflang requires. The English main site lists this page back.
 export const metadata: Metadata = { alternates: { canonical: './', languages: { ru: site.url + '/', en: 'https://www.mnmtravels.com/', 'x-default': 'https://www.mnmtravels.com/' } } };
 
-const STEPS = [
-  ['Заявка', 'Выберите понравившийся тур или расскажите нам о своих пожеланиях, предполагаемых датах поездки и количестве путешественников.', 'Request', 'Choose a tour you like, or tell us your wishes, expected dates and how many people are travelling.'],
-  ['Подбор программы', 'Мы предложим подходящий маршрут, варианты размещения и рассчитаем стоимость путешествия с учётом ваших пожеланий.', 'Choosing the programme', 'We suggest a suitable route and accommodation and calculate the price with your wishes in mind.'],
-  ['Бронирование и оплата', 'После согласования программы мы сообщим условия бронирования и оплаты, подтвердим услуги и предоставим необходимые документы.', 'Booking and payment', 'Once the programme is agreed we explain the booking and payment terms, confirm the services and send the documents.'],
-  ['Подготовка к поездке', 'Проконсультируем по вопросам оформления визы, выбора авиабилетов и подготовки к путешествию. Вы получите памятку туриста и контактную информацию принимающей стороны.', 'Getting ready', 'We advise on the visa, flights and preparation. You receive a traveller’s guide and the contact details of the host team.'],
-  ['Встреча и сопровождение', 'Вас встретит наш представитель. На протяжении всего путешествия наша команда будет на связи с вами 24 часа в сутки.', 'Meeting and support', 'Our representative meets you. Throughout the journey our team is in touch with you 24 hours a day.'],
-];
-const WHY = [
-  ['Собственные авторские маршруты', 'Мы самостоятельно разрабатываем наши программы. За годы работы создали обширную коллекцию путешествий — от классических маршрутов до уникальных экспедиций в малоизвестные уголки Индии.', 'Our own routes', 'We design every programme ourselves. Over the years we have built a large collection, from the classic routes to expeditions into little-known corners of India.'],
-  ['Новаторский подход', 'Фестивальные туры, эксклюзивная коллекция 12X INDIA, необычные маршруты и новые направления — мы постоянно ищем и создаём новые возможности для знакомства с Индией.', 'A fresh approach', 'Festival tours, the exclusive 12X INDIA collection, unusual routes and new destinations: we keep finding new ways to get to know India.'],
-  ['Знание Индии из первых рук', 'Один из основателей компании начинал свой путь в туризме с работы гидом и по сей день лично сопровождает отдельные группы. Этот практический опыт лежит в основе наших программ.', 'India first-hand', 'One of our founders began as a guide and still leads some groups in person. That hands-on experience is the base of our programmes.'],
-  ['Понимаем вас с полуслова', 'Более восьми лет жизни и учёбы одного из основателей компании в русскоязычной среде помогают нам лучше понимать культуру, привычки и ожидания наших гостей.', 'We understand you', 'More than eight years that one of our founders lived and studied in a Russian-speaking environment help us understand our guests’ culture, habits and expectations.'],
-  ['Ценим ваше время и деньги', 'Грамотная логистика, удобное расположение отелей, скоростные поезда и продуманная последовательность экскурсий позволяют увидеть больше, сократить время в дороге и избежать лишних расходов.', 'We value your time and money', 'Smart logistics, well-placed hotels, fast trains and a carefully ordered programme let you see more, spend less time on the road and avoid extra costs.'],
-  ['Опытные русскоговорящие гиды', 'Мы тщательно подбираем гидов, учитывая их знания, опыт, владение русским языком и умение интересно рассказывать об истории, культуре и современной жизни Индии.', 'Experienced Russian-speaking guides', 'We choose guides for their knowledge, experience, command of Russian and the gift of telling the story of India’s history, culture and present-day life.'],
-  ['Поддержка на русском языке 24/7', 'На протяжении всего путешествия вы можете круглосуточно связаться напрямую с нашей русскоговорящей командой в Индии — без посредников и языковых барьеров.', 'Support in Russian, 24/7', 'Throughout the trip you can reach our Russian-speaking team in India at any hour, with no middlemen and no language barrier.'],
-  ['Личная ответственность руководства', 'Руководители компании лично участвуют в организации путешествий и оперативно подключаются к решению возникающих вопросов. По предварительной договорённости возможно личное сопровождение особо важных гостей.', 'Management takes it personally', 'The company’s directors take part in organising trips and step in quickly when a question comes up. By prior arrangement, VIP guests can be accompanied personally.'],
-];
 const WAYS: [string, string, string, string, string, string, string][] = [
   // [collection, ru title, ru line, en title, en line, cover code, link]
   ['group', 'Регулярные групповые туры', 'Еженедельные заезды круглый год', 'Regular group tours', 'Weekly departures all year round', 'MnM 1-01', '/destinations?c=group'],
@@ -63,9 +44,8 @@ const BEYOND: [string, string, string, string][] = [
 
 export default function Home() {
   const months = catalog.items.filter((i) => i.c === '12x').sort((a, b) => a.m[0] - b.m[0]);
-  const bookMonths: BookMonth[] = months.map((it) => ({ s: it.s, m: it.m[0], t: it.t, g: it.g, d: it.d, price: it.p ? fmtPrice(it.p.c, it.p.v) : '', img: it.cv, c: it.cc }));
+  const bookMonths: BookMonth[] = months.map((it) => ({ s: it.s, m: it.m[0], t: it.t, g: it.g, d: it.d, r: it.r, img: it.cv, c: it.cc }));
   const rail: RailItem[] = WAYS.map(([c, tr, dr, te, de, code, href]) => ({ href, ru: tr, en: te, dru: dr, den: de, img: (catByCode(code) || catalog.items.find((x) => x.c === c))!.cv }));
-  const posts = articles().slice(0, 3);
   const total = catalog.items.length;
   const nb = catalog.items.filter((i) => i.c === 'neighbors');
   const nepal = nb.filter((i) => i.r[0] === 'Катманду'), bhutan = nb.filter((i) => i.r[0] === 'Паро');
@@ -90,23 +70,36 @@ export default function Home() {
         <p className="hero__scroll" aria-hidden="true"><span><T ru="листайте" en="scroll" /></span><i /></p>
       </section>
 
-      <dl className="band wrap">
-        <div><dt data-count={site.since}>{site.since}</dt><dd><T ru="Год основания" en="Founded" /></dd><dd className="band__proof"><T ru="Принимающая компания из Дели" en="A host company in Delhi" /></dd></div>
-        <div><dt data-count={total}>{total}</dt><dd><T ru="Туристических программ" en="Tour programmes" /></dd><dd className="band__proof"><T ru="Считаем по программам в каталоге" en="Counted from the catalogue" /></dd></div>
-        <div><dt data-count="12">12</dt><dd><T ru="Авторских маршрутов 12X INDIA" en="12X INDIA routes of our own" /></dd><dd className="band__proof"><T ru="По одному на каждый месяц" en="One for every month" /></dd></div>
-        <div><dt className="band__word"><T ru="Круглый год" en="All year" /></dt><dd><T ru="Еженедельные групповые заезды" en="Weekly group departures" /></dd><dd className="band__proof"><T ru="Классический тур состоится даже для одного гостя" en="The classic tour runs even for one guest" /></dd></div>
-      </dl>
-      <ul className="proof wrap" aria-label="Признание и членство">
-        <li><b><T ru="Министерство туризма Индии" en="Ministry of Tourism, India" /></b><span><T ru="Официальное признание Министерства туризма Индии" en="Official recognition by the Ministry of Tourism of India" /></span></li>
-        <li><b>IATO</b><span><T ru="Член Индийской ассоциации туроператоров" en="Member of the Indian Association of Tour Operators" /></span></li>
-        <li><b>Tripadvisor</b><span><T ru="Награда «Выбор путешественников» — 2025 и 2026 гг." en="Travellers’ Choice award, 2025 and 2026" /></span></li>
-        <li><b>«Мир наизнанку»</b><span><T ru="Участие в организации съёмок индийского цикла с Дмитрием Комаровым в 2011 году" en="Helped organise the filming of the India series with Dmitry Komarov, 2011" /></span></li>
+      <ul className="facts wrap" aria-label="Коротко о компании">
+        <li><b className="facts__n" data-count={site.since}>{site.since}</b><span className="facts__l"><T ru="Год основания" en="Founded" /></span><span className="facts__h"><T ru="Министерство туризма Индии" en="Ministry of Tourism, India" /></span><span className="facts__d"><T ru="Официальное признание Министерства туризма Индии" en="Official recognition by the Ministry of Tourism of India" /></span></li>
+        <li><b className="facts__n" data-count={total}>{total}</b><span className="facts__l"><T ru="Туристических программ" en="Tour programmes" /></span><span className="facts__h">IATO</span><span className="facts__d"><T ru="Член Индийской ассоциации туроператоров" en="Member of the Indian Association of Tour Operators" /></span></li>
+        <li><b className="facts__n" data-count="12">12</b><span className="facts__l"><T ru="Авторских маршрутов 12X INDIA" en="12X INDIA routes of our own" /></span><span className="facts__h">Tripadvisor</span><span className="facts__d"><T ru="Награда «Выбор путешественников» — 2025 и 2026 гг." en="Travellers’ Choice award, 2025 and 2026" /></span></li>
+        <li><b className="facts__n"><T ru="Круглый год" en="All year" /></b><span className="facts__l"><T ru="Еженедельные групповые заезды" en="Weekly group departures" /></span><span className="facts__h">«Мир наизнанку»</span><span className="facts__d"><T ru="Участие в организации съёмок индийского цикла с Дмитрием Комаровым в 2011 году" en="Helped organise the filming of the India series with Dmitry Komarov, 2011" /></span></li>
       </ul>
 
       <section className="section wrap" data-chapter="Туры" aria-labelledby="ways-title">
         <h2 id="ways-title" className="display h-xl" data-words><T ru="Выберите своё путешествие" en="Choose your journey" /></h2>
         <Rail items={rail} />
         <p className="ways__more"><Link className="alink" href="/destinations"><T ru="Смотреть все туры" en="See all tours" /> <span className="alink__arrow" aria-hidden="true">→</span></Link></p>
+      </section>
+
+      <section className="section wrap" data-chapter="Отдых" aria-labelledby="well-title">
+        <p className="eyebrow"><T ru="Отдых и оздоровление" en="Rest and wellbeing" /></p>
+        <h2 id="well-title" className="display h-xl" data-words><T ru="Время для себя" en="Time for yourself" /></h2>
+        <div className="well">
+          <Link href="/destinations?t=2" className="wcard">
+            <span className="wcard__img"><Image src={imgSrc('5dd467ba60')} alt="Пляж Палолем в Южном Гоа" fill sizes="(max-width: 767px) 92vw, 46vw" quality={70} /></span>
+            <span className="eyebrow"><T ru="Пляжный отдых" en="Beach holidays" /></span>
+            <span className="wcard__d"><T ru="От живописных пляжей Индии и Шри-Ланки до тропических островов Индийского океана. Выберите самостоятельный пляжный отдых или завершите экскурсионное путешествие несколькими днями у моря." en="From the picturesque beaches of India and Sri Lanka to the tropical islands of the Indian Ocean. Choose a beach holiday on its own, or finish a sightseeing trip with a few days by the sea." /></span>
+            <span className="alink"><T ru="Выбрать направление" en="Choose a destination" /> <span className="alink__arrow" aria-hidden="true">→</span></span>
+          </Link>
+          <Link href="/destinations/kerala-zavodi-chaynye-plantatsii-i-ayurveda-b12" className="wcard">
+            <span className="wcard__img"><Image src={imgSrc('ab385d74b4')} alt="Чайные плантации Кералы" fill sizes="(max-width: 767px) 92vw, 46vw" quality={70} /></span>
+            <span className="eyebrow"><T ru="Аюрведа и оздоровление" en="Ayurveda and wellness" /></span>
+            <span className="wcard__d"><T ru="Откройте для себя древние традиции аюрведы, оздоровительные программы и йогу в окружении природы Индии и Шри-Ланки." en="Discover the ancient traditions of Ayurveda, wellness programmes and yoga amid the nature of India and Sri Lanka." /></span>
+            <span className="alink"><T ru="Подобрать программу" en="Find a programme" /> <span className="alink__arrow" aria-hidden="true">→</span></span>
+          </Link>
+        </div>
       </section>
 
       <section className="section wrap" data-chapter="Месяцы" aria-labelledby="portal-title" id="god">
@@ -162,54 +155,11 @@ export default function Home() {
         </ul>
       </section>
 
-      <section className="section wrap" data-chapter="Отдых" aria-labelledby="well-title">
-        <p className="eyebrow"><T ru="Отдых и оздоровление" en="Rest and wellbeing" /></p>
-        <h2 id="well-title" className="display h-xl" data-words><T ru="Время для себя" en="Time for yourself" /></h2>
-        <div className="well">
-          <Link href="/destinations?t=2" className="wcard">
-            <span className="wcard__img"><Image src={imgSrc('5dd467ba60')} alt="Пляж Палолем в Южном Гоа" fill sizes="(max-width: 767px) 92vw, 46vw" quality={70} /></span>
-            <span className="eyebrow"><T ru="Пляжный отдых" en="Beach holidays" /></span>
-            <span className="wcard__d"><T ru="От живописных пляжей Индии и Шри-Ланки до тропических островов Индийского океана. Выберите самостоятельный пляжный отдых или завершите экскурсионное путешествие несколькими днями у моря." en="From the picturesque beaches of India and Sri Lanka to the tropical islands of the Indian Ocean. Choose a beach holiday on its own, or finish a sightseeing trip with a few days by the sea." /></span>
-            <span className="alink"><T ru="Выбрать направление" en="Choose a destination" /> <span className="alink__arrow" aria-hidden="true">→</span></span>
-          </Link>
-          <Link href="/destinations/kerala-zavodi-chaynye-plantatsii-i-ayurveda-b12" className="wcard">
-            <span className="wcard__img"><Image src={imgSrc('ab385d74b4')} alt="Чайные плантации Кералы" fill sizes="(max-width: 767px) 92vw, 46vw" quality={70} /></span>
-            <span className="eyebrow"><T ru="Аюрведа и оздоровление" en="Ayurveda and wellness" /></span>
-            <span className="wcard__d"><T ru="Откройте для себя древние традиции аюрведы, оздоровительные программы и йогу в окружении природы Индии и Шри-Ланки." en="Discover the ancient traditions of Ayurveda, wellness programmes and yoga amid the nature of India and Sri Lanka." /></span>
-            <span className="alink"><T ru="Подобрать программу" en="Find a programme" /> <span className="alink__arrow" aria-hidden="true">→</span></span>
-          </Link>
-        </div>
-      </section>
-
-      <section className="section wrap" data-chapter="Забота" aria-labelledby="why-title">
+      <section className="section wrap why-teaser" data-chapter="О нас" aria-labelledby="why-title">
+        <p className="eyebrow"><T ru="О компании" en="About the company" /></p>
         <h2 id="why-title" className="display h-xl" data-words><T ru="Почему выбирают Monks & Monkeys Travels?" en="Why choose Monks & Monkeys Travels?" /></h2>
-        <p className="muted why__lede"><T ru="За каждым нашим маршрутом — личный опыт, профессиональные знания и искреннее желание показать вам Индию во всём её многообразии." en="Behind every route of ours are personal experience, professional knowledge and a sincere wish to show you India in all its variety." /></p>
-        <ul className="why__list" data-stagger>{WHY.map(([t, d, te, de]) => <li key={t}><h3 className="display h-m"><T ru={t} en={te} /></h3><p className="muted"><T ru={d} en={de} /></p></li>)}</ul>
-      </section>
-
-      <section className="section wrap" data-chapter="Путь" aria-labelledby="steps-title">
-        <h2 id="steps-title" className="display h-xl" data-words><T ru="От заявки до первого чая в Индии" en="From request to the first chai in India" /></h2>
-        <ol className="steps" data-stagger>
-          {STEPS.map(([t, d, te, de], i) => <li key={t}><span className="deva" aria-hidden="true">{['१', '२', '३', '४', '५'][i]}</span><h3 className="display h-m"><T ru={t} en={te} /></h3><p><T ru={d} en={de} /></p></li>)}
-        </ol>
-        <p style={{ marginTop: '1.6rem' }}><Link className="alink" href="/blog/viza-v-indiyu-dlya-rossiyan"><T ru="Подробно про визу" en="More about the visa" /> <span className="alink__arrow" aria-hidden="true">→</span></Link> &nbsp; <EnquiryButton className="alink"><T ru="Оставить заявку" en="Send an enquiry" /> <span className="alink__arrow" aria-hidden="true">→</span></EnquiryButton></p>
-      </section>
-
-      <section className="section wrap" data-chapter="Статьи" aria-labelledby="posts-title">
-        <div className="featured__head">
-          <h2 id="posts-title" className="display h-xl" data-words><T ru="Что нужно знать до поездки" en="Before you go" /></h2>
-          <Link className="alink" href="/blog"><T ru="Все статьи" en="All articles" /> <span className="alink__arrow" aria-hidden="true">→</span></Link>
-        </div>
-        <div className="posts__grid">
-          {posts.map((a) => (
-            <Link key={a.slug} href={`/blog/${a.slug}`} className="post" data-reveal>
-              <Bloom id={a.cover} w={1400} h={900} c="#e9d9c3" alt="" sizes="(max-width: 767px) 92vw, 30vw" className="post__img" />
-              <p className="post__tag">{a.tag} · {a.read} мин</p>
-              <h3 className="display post__title">{a.title}</h3>
-              <p className="muted">{a.lede}</p>
-            </Link>
-          ))}
-        </div>
+        <p className="muted"><T ru="Основатели, восемь причин, как проходит бронирование и советы для поездки — на отдельной странице." en="The founders, eight reasons, how booking works and travel tips are on a page of their own." /></p>
+        <Link className="btn" href="/about"><span className="btn__label"><T ru="О компании" en="About the company" /></span><span className="btn__arrow" aria-hidden="true">→</span></Link>
       </section>
 
       <section className="section wrap g12 request" data-chapter="Заявка" id="zayavka" aria-labelledby="req-title">
